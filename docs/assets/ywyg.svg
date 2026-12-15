@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">YWYG · You Want? You Get!</title>
+  <desc id="desc">A striped orange cat on a board display becomes a pattern of beads. Concept illustration.</desc>
+  <defs>
+    <pattern id="paper" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.3" fill="#ddcfac"/></pattern>
+    <pattern id="holes" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#fff8df"/><circle cx="6" cy="6" r="5.6" fill="black"/><circle cx="6" cy="6" r="2.4" fill="#fff8df"/>
+    </pattern>
+    <g id="cat">
+      <path d="M2 0h2v1h1v1h6V1h1V0h2v5h1v5h-1v1h-2v1h1v2h1v-2h2v3h-1v1H2v-3h1v-2H2v-1H1V5h1z" fill="#30273c"/>
+      <path d="M3 1h1v1h1v1h6V2h1V1h1v5h1v3h-1v1h-2v1H5v-1H3V9H2V6h1zM4 11h8v4H3v-2h1zM13 14h2v1h-2z" fill="#ff993f"/>
+      <path d="M5 3h1v2H5zM7 3h2v3H7zM10 3h1v2h-1zM2 7h2v1H2zM12 7h2v1h-2zM4 12h2v1H4zM10 12h2v1h-2z" fill="#be543b"/>
+      <path d="M5 8h6v2h-1v1H6v-1H5zM6 13h4v2H6zM3 14h2v1H3zM11 14h1v1h-1z" fill="#fff6d8"/>
+      <path d="M5 6h1v2H5zM10 6h1v2h-1zM7 8h2v1H7z" fill="#30273c"/>
+      <path d="M5 11h6v1H5z" fill="#008e88"/><path d="M7 12h2v1H7z" fill="#ffe664"/>
+    </g>
+    <path id="y" d="M0 0h2v3h1v1h1V3h1V0h2v4H6v1H5v1H4v3H2V6H1V4H0z"/>
+    <path id="spark" d="M0-15h5v10h10v6H5v10H0V1h-10v-6H0z"/>
+    <g id="logo"><use xlink:href="#y"/><path d="M8 0h2v6h1V3h2v3h1V0h2v8h-1v1h-3V7h-1v2H9V8H8z"/><use xlink:href="#y" x="17"/><path d="M26 0h5v1h1v2h-2V2h-3v5h3V6h-2V4h4v4h-1v1h-5V8h-1V1h1z"/></g>
+  </defs>
+  <rect width="1200" height="360" fill="#fff3d4"/>
+  <rect width="1200" height="360" fill="url(#paper)"/>
+  <g font-family="monospace" font-weight="bold" fill="#27243b">
+    <text x="58" y="70" font-size="19" letter-spacing="3">YOU WANT? YOU GET!</text>
+    <g transform="translate(58 106) scale(13)" shape-rendering="crispEdges">
+      <use xlink:href="#logo" y="1" fill="#ff824a"/><use xlink:href="#logo"/>
+    </g>
+    <text x="58" y="298" font-size="22" fill="#086c66">Camera → Town → Craft</text>
+  </g>
+  <g transform="translate(541 55)">
+    <rect x="6" y="11" width="365" height="244" rx="24" fill="#bfab92"/>
+    <rect width="365" height="244" rx="24" fill="#086c66" stroke="#29263a" stroke-width="6"/>
+    <rect x="26" y="20" width="313" height="204" rx="9" fill="#29263a"/>
+    <path fill="#98dfef" d="M36 30h293v183H36z"/>
+    <path fill="#fff7de" d="M51 63h12V51h27v8h14v13H51zm191 14h12V64h19v-9h24v14h18v13h-73z"/>
+    <path fill="#43b297" d="M36 114h25V90h35v14h20v12h28v9h111v-19h28V94h46v110H36z"/>
+    <path fill="#c5e484" d="M36 139h62v-9h43v10h100v-11h88v84H36z"/>
+    <path fill="#ffdb97" d="M36 184h48v-12h55v-9h83v12h107v22h-90v-7H128v10H36z"/>
+    <path fill="#177c68" d="M62 153h6v-7h5v7h7v6H62zm220 4h5v-7h5v7h5v5h-15z"/>
+    <use xlink:href="#cat" transform="translate(119 59) scale(8)"/>
+    <circle cx="13" cy="120" r="6" fill="#ffe466"/><circle cx="352" cy="120" r="6" fill="#ff8358"/>
+  </g>
+  <path d="M923 178h31m-12-12 12 12-12 12" stroke="#29263a" fill="none" stroke-width="6"/>
+  <g transform="translate(967 84)">
+    <rect x="-7" y="-7" width="206" height="206" rx="10" fill="#fff8df" stroke="#29263a" stroke-width="4"/>
+    <use xlink:href="#cat" transform="scale(12)"/>
+    <mask id="grid" maskUnits="userSpaceOnUse" x="0" y="0" width="192" height="192"><rect width="192" height="192" fill="url(#holes)"/></mask>
+    <rect width="192" height="192" fill="#fff8df" mask="url(#grid)"/>
+  </g>
+  <use xlink:href="#spark" x="499" y="76" fill="#ff824a"/><use xlink:href="#spark" x="1097" y="44" fill="#086c66"/>
+</svg>

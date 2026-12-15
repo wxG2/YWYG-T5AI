@@ -1,0 +1,7 @@
+{
+  "name": "ywyg-world",
+  "private": true,
+  "dependencies": {
+    "three": "0.180.0"
+  }
+}

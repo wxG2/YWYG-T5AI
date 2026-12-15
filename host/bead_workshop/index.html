@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用照片或 YWYG 角色创作自己的拼豆图纸，逐格编辑并导出用量清单。">
+  <title>拼豆工坊 · YWYG</title>
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="stylesheet" href="/studio-assets/studio.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="workshop.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到拼豆工坊</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a href="/photo-to-world/" class="brand" aria-label="YWYG 首页">
+        <span class="brand-emblem"><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#spark"/></svg></span>
+        <span class="wordmark">YWYG</span>
+      </a>
+      <nav class="studio-nav" aria-label="创作工作室">
+        <a href="/photo-to-world/"><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#camera"/></svg>角色工作室</a>
+        <a href="/bead-workshop/" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#beads"/></svg>拼豆工坊</a>
+      </nav>
+      <span class="brand-tagline" lang="en">You Want? You Get!</span>
+    </div>
+  </header>
+
+  <main id="main" class="shell" tabindex="-1">
+    <header class="intro">
+      <p class="kicker"><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#beads"/></svg><span lang="en">Bead Workshop</span></p>
+      <h1>拼豆工坊</h1>
+      <p>把喜欢的角色，一颗一颗拼回现实。</p>
+    </header>
+
+    <section class="import-bar" aria-labelledby="source-heading">
+      <div class="source-identity">
+        <div class="source-symbol"><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#image"/></svg></div>
+        <div class="source-title">
+          <h2 id="source-heading">作品来源</h2>
+          <p id="source-instruction">从一张图片或一个角色开始</p>
+          <div class="source-preview" id="source-preview" hidden>
+            <img id="source-image" alt="">
+            <span id="source-name"></span>
+          </div>
+        </div>
+      </div>
+      <div class="source-actions">
+        <input type="file" id="upload" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" hidden>
+        <button type="button" id="source-upload">
+          <svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#upload"/></svg>导入图片
+        </button>
+        <label for="character" class="visually-hidden">从 YWYG 角色选择</label>
+        <select id="character">
+          <option value="">选择 YWYG 角色</option>
+        </select>
+        <details class="source-details">
+          <summary>按路径读取</summary>
+          <form id="character-form">
+            <label for="character-path">角色 ID 或原图路径</label>
+            <input type="text" id="character-path" autocomplete="off" spellcheck="false" required>
+            <button type="submit">读取</button>
+          </form>
+        </details>
+      </div>
+      <div id="character-frames" class="character-frames" role="group" aria-label="角色预览帧" hidden></div>
+      <p id="source-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <div class="workspace">
+      <section class="editor" aria-labelledby="editor-heading">
+        <header class="editor-header">
+          <div class="board-title">
+            <svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#grid"/></svg>
+            <div><h2 id="editor-heading">创作画布</h2><p id="summary" class="muted">等待导入作品</p></div>
+          </div>
+          <div class="history" role="group" aria-label="编辑历史">
+            <button type="button" id="undo" class="ghost icon-control" title="撤销（⌘/Ctrl + Z）" aria-label="撤销" disabled><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#undo"/></svg></button>
+            <button type="button" id="redo" class="ghost icon-control" title="重做（⌘/Ctrl + Shift + Z）" aria-label="重做" disabled><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#redo"/></svg></button>
+          </div>
+        </header>
+        <div class="toolbar" id="toolbar">
+          <div class="tools" role="group" aria-label="画布工具">
+            <button type="button" data-tool="pan" class="ghost" aria-pressed="true" disabled><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#hand"/></svg>拖动</button>
+            <button type="button" data-tool="paint" class="ghost" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#pen"/></svg>画笔</button>
+            <button type="button" data-tool="erase" class="ghost" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#erase"/></svg>橡皮</button>
+            <button type="button" data-tool="pick" class="ghost" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#pick"/></svg>取色</button>
+          </div>
+          <div class="brush-control">
+            <div id="used-colors" class="used-colors" role="group" aria-label="图纸常用颜色" hidden></div>
+            <span id="brush-sample" class="swatch" aria-hidden="true"></span>
+            <label for="brush" class="visually-hidden">画笔色号</label>
+            <select id="brush" disabled><option value="">画笔颜色</option></select>
+          </div>
+        </div>
+        <div id="stage" class="stage" aria-label="图纸工作区">
+          <div id="stage-content" class="stage-content">
+            <div id="empty" class="empty">
+              <!-- Standalone pixel cat sample. -->
+              <figure class="sample-art">
+                <img src="/studio-assets/bead-sample.webp" width="200" height="200" alt="砖路橘的拼豆示例">
+                <span class="sample-spark" aria-hidden="true"><svg class="icon"><use href="/studio-assets/icons.svg#spark"/></svg></span>
+              </figure>
+              <strong>今天想拼点什么？</strong>
+              <p>拖入图片，或用砖路橘试拼第一张图纸。</p>
+              <div class="empty-actions">
+                <button type="button" id="stage-upload" class="primary">选择图片</button>
+                <button type="button" id="try-sample">试拼砖路橘<svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#arrow"/></svg></button>
+              </div>
+            </div>
+            <canvas id="board" tabindex="0" aria-label="拼豆图纸。方向键选择格子，回车应用当前工具。" hidden></canvas>
+          </div>
+        </div>
+        <footer class="stage-footer">
+          <div class="display-controls">
+            <label class="check"><input type="checkbox" id="grid" checked> 网格</label>
+            <label class="check"><input type="checkbox" id="codes" checked> 色号</label>
+            <span id="position" class="muted"></span>
+          </div>
+          <div class="zoom" role="group" aria-label="画布缩放">
+            <button type="button" id="zoom-out" class="ghost icon-control" aria-label="缩小" disabled><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#minus"/></svg></button>
+            <output id="zoom-value" aria-label="缩放比例">100%</output>
+            <button type="button" id="zoom-in" class="ghost icon-control" aria-label="放大" disabled><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#plus"/></svg></button>
+            <button type="button" id="zoom-fit" class="ghost icon-control" title="适应画布" aria-label="适应画布" disabled><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#fit"/></svg></button>
+          </div>
+        </footer>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <aside class="inspector" aria-label="图纸设置、材料与导出">
+        <div class="inspector-tabs" role="tablist" aria-label="工坊面板">
+          <button type="button" id="settings-tab" role="tab" aria-selected="true" aria-controls="settings-panel">
+            <svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#grid"/></svg>图纸设置
+          </button>
+          <button type="button" id="materials-tab" role="tab" aria-selected="false" aria-controls="materials-panel" tabindex="-1">
+            <svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#beads"/></svg>材料清单<span id="material-count" class="material-count" hidden></span>
+          </button>
+        </div>
+        <div class="inspector-content">
+          <div id="settings-panel" role="tabpanel" aria-labelledby="settings-tab">
+            <section class="settings-section">
+              <h3>画布尺寸</h3>
+              <div class="presets" role="group" aria-label="画布预设">
+                <button type="button" data-size="29">29 × 29</button>
+                <button type="button" data-size="52">52 × 52</button>
+                <button type="button" data-size="104">104 × 104</button>
+              </div>
+              <div class="dimensions">
+                <label class="stacked">宽（格）<input id="width" type="number" min="1" max="160" step="1" value="52"></label>
+                <label class="stacked">高（格）<input id="height" type="number" min="1" max="160" step="1" value="52"></label>
+              </div>
+              <label class="check"><input type="checkbox" id="fit" checked> 保持图片比例</label>
+            </section>
+            <section class="settings-section palette-section">
+              <h3><label for="palette">品牌色卡</label></h3>
+              <select id="palette" disabled><option>正在加载色卡</option></select>
+              <div class="range-label">
+                <label for="limit">最多用色</label>
+                <output id="limit-value" for="limit">24 色</output>
+              </div>
+              <input type="range" id="limit" min="2" max="60" value="24">
+              <details class="advanced">
+                <summary>映射选项</summary>
+                <label class="check"><input type="checkbox" id="unlimited"> 不限色</label>
+                <label class="check"><input type="checkbox" id="dither"> 抖动混色</label>
+                <label class="check"><input type="checkbox" id="remove-background" checked> 去除近白色背景</label>
+              </details>
+            </section>
+          </div>
+          <div id="materials-panel" role="tabpanel" aria-labelledby="materials-tab" tabindex="0" hidden>
+            <div class="materials-summary">
+              <h3>用量统计</h3>
+              <p id="bead-total" class="muted">按色号统计用量</p>
+            </div>
+            <p id="materials-empty" class="materials-empty">导入图片生成图纸后，这里会显示所需的豆子。</p>
+            <div class="materials-list" id="materials-list" aria-label="点击色号可高亮" hidden></div>
+            <div class="replace-control" id="replace-control" hidden>
+              <label class="stacked">替换 <strong id="replace-from"></strong> 为
+                <select id="replace-to" aria-label="替换为"></select>
+              </label>
+              <button type="button" id="replace">全部替换</button>
+            </div>
+          </div>
+        </div>
+        <section class="exports" aria-labelledby="export-heading">
+          <h3 id="export-heading">带走你的作品</h3>
+          <button type="button" id="export-png" class="primary" disabled><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#download"/></svg>下载 PNG 图纸</button>
+          <button type="button" id="export-csv" disabled>导出用量 CSV</button>
+        </section>
+      </aside>
+    </div>
+    <footer class="page-footer">
+      <span>拼豆图纸在浏览器内生成</span>
+      <a href="palette-credits.html" target="_blank" rel="noopener">色卡来源与许可证</a>
+    </footer>
+  </main>
+</body>
+</html>

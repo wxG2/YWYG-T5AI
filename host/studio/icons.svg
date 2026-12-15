@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="spark" viewBox="0 0 24 24"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z"/></symbol>
+  <symbol id="camera" viewBox="0 0 24 24"><path d="M2 8H7L9 5H15L17 8H22V20H2Z M8 14a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/></symbol>
+  <symbol id="beads" viewBox="0 0 24 24"><path d="M4 4H10V10H4Z M14 4H20V10H14Z M4 14H10V20H4Z M14 14H20V20H14Z"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M3 17V21H21V17M12 16V3M6 9L12 3L18 9"/></symbol>
+  <symbol id="image" viewBox="0 0 24 24"><path d="M2 5H22V19H2ZM3 17L9 10L14 16L18 12L22 17M16 8H17"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12H21L14 5M21 12L14 19"/></symbol>
+  <symbol id="diagonal" viewBox="0 0 24 24"><path d="M5 19L19 5H8M19 5V16"/></symbol>
+  <symbol id="device" viewBox="0 0 24 24"><path d="M2 5H22V19H2ZM5 8H16V16H5ZM19 11V13"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M3 12L10 19L21 5"/></symbol>
+  <symbol id="undo" viewBox="0 0 24 24"><path d="M10 4L3 10L10 16M3 10H15Q21 10 21 16V20"/></symbol>
+  <symbol id="redo" viewBox="0 0 24 24"><path d="M14 4L21 10L14 16M21 10H9Q3 10 3 16V20"/></symbol>
+  <symbol id="hand" viewBox="0 0 24 24"><path d="M8 14V5Q8 2 11 4V11V3Q13 1 14 4V11V5Q17 3 17 6V12V8Q20 6 20 9V17L17 21H10L3 13L5 11Z"/></symbol>
+  <symbol id="pen" viewBox="0 0 24 24"><path d="M3 21L5 14L16 3L21 8L10 19ZM13 6L18 11"/></symbol>
+  <symbol id="erase" viewBox="0 0 24 24"><path d="M3 14L14 3L21 10L11 20H9ZM8 9L15 16M11 20H22"/></symbol>
+  <symbol id="pick" viewBox="0 0 24 24"><path d="M4 20L5 15L14 6L18 10L9 19ZM11 5L19 13M17 7L20 4"/></symbol>
+  <symbol id="fit" viewBox="0 0 24 24"><path d="M3 10V3H10M14 3H21V10M21 14V21H14M10 21H3V14"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M4 12H20"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12H20M12 4V20"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M3 17V21H21V17M12 3V16L6 10M12 16L18 10"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="M6 9L12 15L18 9"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><path d="M2 2H22V22H2ZM12 2V22M2 12H22"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 3L21 12L6 21Z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 4V20M16 4V20"/></symbol>
+</svg>

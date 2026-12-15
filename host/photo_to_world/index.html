@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="给身边的小物一个像素身份，把它带进 T5 的 YWYG World。">
+  <title>角色工作室 · YWYG</title>
+  <link rel="icon" href="/bead-workshop/favicon.png">
+  <link rel="stylesheet" href="/studio-assets/studio.css">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./upload.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到角色工作室</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a href="/photo-to-world/" class="brand" aria-label="YWYG 首页">
+        <span class="brand-emblem"><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#spark"/></svg></span>
+        <span class="wordmark">YWYG</span>
+      </a>
+      <nav class="studio-nav" aria-label="创作工作室">
+        <a href="/photo-to-world/" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#camera"/></svg>角色工作室</a>
+        <a href="/bead-workshop/"><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#beads"/></svg>拼豆工坊</a>
+      </nav>
+      <span class="brand-tagline" lang="en">You Want? You Get!</span>
+    </div>
+  </header>
+
+  <main id="main" class="shell" tabindex="-1">
+    <header class="intro">
+      <div>
+        <p class="kicker"><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#spark"/></svg><span lang="en">Photo to World</span></p>
+        <h1>给日常一个<span>像素新身份</span></h1>
+        <p class="intro-description">拍下身边的小物，让它成为 T5 像素世界里的新伙伴。</p>
+      </div>
+      <div class="service-control">
+        <span id="service" data-service="checking" role="status">正在检查生图服务</span>
+        <button type="button" id="check-service" class="ghost" hidden>重新检查</button>
+      </div>
+    </header>
+
+    <section class="creation" aria-label="角色创作">
+      <form id="upload-form" class="source">
+        <header class="pane-title">
+          <span class="pane-icon"><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#camera"/></svg></span>
+          <div><h2>原始照片</h2><p>从身边选一件小物</p></div>
+        </header>
+        <input id="photo" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
+        <button id="picker" type="button" class="picker" aria-label="选择照片" aria-describedby="file-types" aria-disabled="false">
+          <img id="source-image" alt="待生成的原始照片" hidden>
+          <span class="picker-action">
+            <span class="upload-icon"><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#upload"/></svg></span>
+            <strong id="picker-label">选择照片</strong>
+            <span class="drop-hint">也可以把图片拖到这里</span>
+          </span>
+        </button>
+        <div class="source-details">
+          <p id="file-name" hidden></p>
+          <p id="file-types">JPG、PNG 或 WebP · 最大 20 MB</p>
+          <p id="source-message" role="status" aria-atomic="true"></p>
+        </div>
+        <button id="submit" type="submit" class="primary" disabled>
+          <svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#spark"/></svg>
+          <span id="submit-label">生成并送往 T5</span>
+          <svg class="icon submit-arrow" aria-hidden="true"><use href="/studio-assets/icons.svg#arrow"/></svg>
+        </button>
+      </form>
+
+      <section class="output" aria-labelledby="result-title">
+        <header class="pane-title">
+          <span class="pane-icon"><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#spark"/></svg></span>
+          <div><h2 id="result-title">像素角色</h2><p id="result-subtitle">准备在 World 与你相遇</p></div>
+        </header>
+        <div id="result-stage" class="result-stage" data-phase="idle">
+          <img class="world-art" src="/studio-assets/world-garden.webp" width="512" height="288" alt="" fetchpriority="high">
+          <div class="scene-label"><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#spark"/></svg><span>World 场景示例</span></div>
+          <div id="placeholder" class="scene-caption">
+            <span>等一位新伙伴</span>
+          </div>
+          <div id="phase-card" class="phase-card" hidden>
+            <span class="portal-emblem"><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#spark"/></svg></span>
+            <strong id="phase-title"></strong>
+          </div>
+          <div id="character-preview" class="character-preview" hidden>
+            <div id="sprite-frame" class="sprite-frame">
+              <img id="sprite" alt="生成的 World 像素角色">
+            </div>
+            <button id="play-sprite" type="button" class="play-button" aria-label="播放角色动作" aria-pressed="false" hidden>
+              <svg class="icon play-icon" aria-hidden="true"><use href="/studio-assets/icons.svg#play"/></svg>
+              <svg class="icon pause-icon" aria-hidden="true"><use href="/studio-assets/icons.svg#pause"/></svg>
+            </button>
+            <span id="preview-error" class="error" role="status" hidden>预览暂时无法显示，请刷新重试。</span>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="journey" aria-label="角色旅程">
+      <ol class="steps">
+        <li id="photo-step"><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#image"/></svg></span><div><strong>从现实出发</strong><span>选好原始照片</span></div></li>
+        <li id="generate-step"><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#spark"/></svg></span><div><strong>像素诞生</strong><span>生成角色素材</span></div></li>
+        <li id="delivery-step"><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#device"/></svg></span><div><strong>抵达 World</strong><span>由 T5 联网领取</span></div></li>
+      </ol>
+      <p id="message" class="job-message" role="status" aria-atomic="true"></p>
+      <div id="result-actions" class="result-actions" hidden>
+        <p id="delivery-guide" hidden>在 T5 打开 World，刷新素材栏，选中新素材后按 <strong>Put</strong> 放置。</p>
+        <a id="make-beads" class="button" hidden><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#beads"/></svg><span id="make-beads-label">用这个角色做拼豆</span><svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#arrow"/></svg></a>
+      </div>
+    </section>
+
+    <a class="workshop-invite" href="/bead-workshop/">
+      <img src="/studio-assets/bead-sample.webp" width="90" height="90" alt="">
+      <div><strong>再把像素带回手心</strong><p>在拼豆工坊，把角色做成一颗颗能摸到的像素。</p></div>
+      <span class="invite-link">去拼豆工坊<svg class="icon" aria-hidden="true"><use href="/studio-assets/icons.svg#diagonal"/></svg></span>
+    </a>
+  </main>
+</body>
+</html>

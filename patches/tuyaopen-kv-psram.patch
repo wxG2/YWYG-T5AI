@@ -1,0 +1,320 @@
+--- a/tal_kv.c
++++ b/tal_kv.c
+@@ -118,23 +118,46 @@
+     close_result = tal_fclose(file);
+     if (result != (int)length || OPRT_OK != sync_result || OPRT_OK != close_result) {
+         PR_ERR("kv write failed write:%d sync:%d close:%d", result, sync_result, close_result);
++#if !(defined(ENABLE_FILE_SYSTEM) && (ENABLE_FILE_SYSTEM == 1))
++        if (result == LFS_ERR_NOSPC || sync_result == LFS_ERR_NOSPC) return OPRT_FILE_IS_FULL;
++#endif
+         return OPRT_KVS_WR_FAIL;
+     }
+
+     return OPRT_OK;
+ }
+
+-static OPERATE_RET kv_storage_read(const char *key, uint8_t **data, uint32_t *length)
++static void *kv_alloc(size_t size, bool external)
+ {
++    return external ? Malloc(size) : tal_malloc(size);
++}
++
++static void kv_free(void *ptr, bool external)
++{
++    if (external) Free(ptr);
++    else tal_free(ptr);
++}
++
++static OPERATE_RET kv_storage_read(const char *key, uint8_t **data, uint32_t *length, bool external)
++{
+     TUYA_FILE file;
+     int stored_length;
+     int result;
+     int close_result;
+
++#if !(defined(ENABLE_FILE_SYSTEM) && (ENABLE_FILE_SYSTEM == 1))
++    struct lfs_info info;
++    int status = lfs_stat(&lfs, key, &info);
++    if (status == LFS_ERR_NOENT) return OPRT_NOT_FOUND;
++    if (status < 0 || info.type != LFS_TYPE_REG || info.size > INT_MAX) return OPRT_KVS_RD_FAIL;
++    stored_length = (int)info.size;
++    if (stored_length == 0) return OPRT_NOT_FOUND;
++#else
+     stored_length = tal_fgetsize(key);
+     if (stored_length <= 0) {
+         return OPRT_NOT_FOUND;
+     }
++#endif
+     if (stored_length % 16 != 0 || stored_length == INT_MAX) {
+         PR_ERR("invalid encrypted KV length %d for %s", stored_length, key);
+         return OPRT_KVS_RD_FAIL;
+@@ -146,7 +169,7 @@
+         return OPRT_FILE_OPEN_FAILED;
+     }
+
+-    *data = tal_malloc((size_t)stored_length + 1U);
++    *data = kv_alloc((size_t)stored_length + 1U, external);
+     if (NULL == *data) {
+         tal_fclose(file);
+         return OPRT_MALLOC_FAILED;
+@@ -156,7 +179,7 @@
+     close_result = tal_fclose(file);
+     if (result != stored_length || OPRT_OK != close_result) {
+         PR_ERR("kv read failed read:%d close:%d", result, close_result);
+-        tal_free(*data);
++        kv_free(*data, external);
+         *data = NULL;
+         return OPRT_KVS_RD_FAIL;
+     }
+@@ -170,59 +193,48 @@
+     return (OPRT_OK == tal_fs_remove(key)) ? OPRT_OK : OPRT_COM_ERROR;
+ }
+
+-static OPERATE_RET kv_encrypt(const uint8_t *value, size_t length, uint8_t **encrypted, uint32_t *encrypted_length)
++static OPERATE_RET kv_encrypt(const uint8_t *value, size_t length, uint8_t **encrypted,
++                              uint32_t *encrypted_length, bool external)
+ {
+     uint8_t iv[16];
+-
+-    if (length > UINT32_MAX - 16U) {
+-        return OPRT_INVALID_PARM;
+-    }
+-
++    if (length > UINT32_MAX - 16U) return OPRT_INVALID_PARM;
+     memcpy(iv, lfs_kv_cfg.seed, sizeof(iv));
+-    return tal_aes128_cbc_encode((uint8_t *)value, (uint32_t)length, (uint8_t *)lfs_kv_cfg.key, iv, encrypted,
+-                                 encrypted_length);
+-}
+-
+-static OPERATE_RET kv_decrypt(uint8_t *encrypted, uint32_t encrypted_length, uint8_t **value, size_t *value_length)
+-{
+-    uint8_t iv[16];
+-    uint8_t *decrypted = NULL;
+-    uint32_t decrypted_length = 0;
+-    uint8_t padding_length;
+-    uint32_t i;
+-    OPERATE_RET result;
+-
+-    if (0 == encrypted_length || encrypted_length % 16U != 0U) {
+-        return OPRT_KVS_RD_FAIL;
++    if (!external) {
++        return tal_aes128_cbc_encode((uint8_t *)value, (uint32_t)length, (uint8_t *)lfs_kv_cfg.key, iv,
++                                     encrypted, encrypted_length);
+     }
+
+-    memcpy(iv, lfs_kv_cfg.seed, sizeof(iv));
+-    result = tal_aes128_cbc_decode(encrypted, encrypted_length, (uint8_t *)lfs_kv_cfg.key, iv, &decrypted,
+-                                   &decrypted_length);
+-    if (OPRT_OK != result) {
++    uint8_t padding = 16U - length % 16U;
++    uint8_t *data = kv_alloc(length + padding, external);
++    if (!data) return OPRT_MALLOC_FAILED;
++    memcpy(data, value, length);
++    memset(data + length, padding, padding);
++    OPERATE_RET result = tal_aes128_cbc_encode_raw(data, length + padding, (uint8_t *)lfs_kv_cfg.key, iv, data);
++    if (result != OPRT_OK) {
++        kv_free(data, external);
+         return result;
+     }
++    *encrypted = data;
++    *encrypted_length = length + padding;
++    return OPRT_OK;
++}
+
+-    if (0 == decrypted_length || decrypted_length % 16U != 0U) {
+-        tal_aes_free_data(decrypted);
+-        return OPRT_KVS_RD_FAIL;
+-    }
++static OPERATE_RET kv_decrypt(uint8_t *data, uint32_t length, size_t *value_length)
++{
++    if (length == 0 || length % 16U != 0U) return OPRT_KVS_RD_FAIL;
+
+-    padding_length = decrypted[decrypted_length - 1U];
+-    if (0 == padding_length || padding_length > 16U || padding_length >= decrypted_length) {
+-        tal_aes_free_data(decrypted);
+-        return OPRT_KVS_RD_FAIL;
+-    }
+-    for (i = 0; i < padding_length; ++i) {
+-        if (decrypted[decrypted_length - 1U - i] != padding_length) {
+-            tal_aes_free_data(decrypted);
+-            return OPRT_KVS_RD_FAIL;
+-        }
+-    }
++    uint8_t iv[16];
++    memcpy(iv, lfs_kv_cfg.seed, sizeof(iv));
++    OPERATE_RET result = tal_aes128_cbc_decode_raw(data, length, (uint8_t *)lfs_kv_cfg.key, iv, data);
++    if (result != OPRT_OK) return result;
+
+-    *value_length = decrypted_length - padding_length;
+-    decrypted[*value_length] = 0;
+-    *value = decrypted;
++    uint8_t padding = data[length - 1U];
++    if (padding == 0 || padding > 16U || padding >= length) return OPRT_KVS_RD_FAIL;
++    for (unsigned i = 0; i < padding; ++i) {
++        if (data[length - 1U - i] != padding) return OPRT_KVS_RD_FAIL;
++    }
++    *value_length = length - padding;
++    data[*value_length] = 0;
+     return OPRT_OK;
+ }
+
+@@ -249,7 +261,7 @@
+     return kv_storage_init();
+ }
+
+-int tal_kv_set(const char *key, const uint8_t *value, size_t length)
++static int kv_set(const char *key, const uint8_t *value, size_t length, bool external)
+ {
+     uint8_t *encrypted = NULL;
+     uint32_t encrypted_length = 0;
+@@ -260,7 +272,7 @@
+     }
+
+     PR_DEBUG("key:%s, len %u", key, (unsigned int)length);
+-    result = kv_encrypt(value, length, &encrypted, &encrypted_length);
++    result = kv_encrypt(value, length, &encrypted, &encrypted_length, external);
+     if (OPRT_OK != result) {
+         PR_ERR("key %s encrypt failed: %d", key, result);
+         return result;
+@@ -269,12 +281,23 @@
+     tal_mutex_lock(lfs_mutex);
+     result = kv_storage_write(key, encrypted, encrypted_length);
+     tal_mutex_unlock(lfs_mutex);
+-    tal_aes_free_data(encrypted);
++    kv_free(encrypted, external);
+     return result;
+ }
+
+-int tal_kv_get(const char *key, uint8_t **value, size_t *length)
++int tal_kv_set(const char *key, const uint8_t *value, size_t length)
+ {
++    int result = kv_set(key, value, length, false);
++    return result == OPRT_FILE_IS_FULL ? OPRT_KVS_WR_FAIL : result;
++}
++
++int tal_kv_set_psram(const char *key, const uint8_t *value, size_t length)
++{
++    return kv_set(key, value, length, true);
++}
++
++static int kv_get(const char *key, uint8_t **value, size_t *length, bool external)
++{
+     uint8_t *encrypted = NULL;
+     uint32_t encrypted_length = 0;
+     OPERATE_RET result;
+@@ -286,21 +309,33 @@
+     *length = 0;
+
+     tal_mutex_lock(lfs_mutex);
+-    result = kv_storage_read(key, &encrypted, &encrypted_length);
++    result = kv_storage_read(key, &encrypted, &encrypted_length, external);
+     tal_mutex_unlock(lfs_mutex);
+     if (OPRT_OK != result) {
+         return result;
+     }
+
+-    result = kv_decrypt(encrypted, encrypted_length, value, length);
+-    tal_free(encrypted);
+-    if (OPRT_OK != result) {
++    result = kv_decrypt(encrypted, encrypted_length, length);
++    if (OPRT_OK == result) {
++        *value = encrypted;
++    } else {
++        kv_free(encrypted, external);
+         PR_ERR("key %s decrypt failed: %d", key, result);
+     }
+
+     return result;
+ }
+
++int tal_kv_get(const char *key, uint8_t **value, size_t *length)
++{
++    return kv_get(key, value, length, false);
++}
++
++int tal_kv_get_psram(const char *key, uint8_t **value, size_t *length)
++{
++    return kv_get(key, value, length, true);
++}
++
+ int tal_kv_del(const char *key)
+ {
+     OPERATE_RET result;
+@@ -410,7 +445,77 @@
+     return result;
+ }
+
++int tal_kv_get_attr(const char *key, uint8_t type, void *value, size_t length)
++{
++#if defined(ENABLE_FILE_SYSTEM) && ENABLE_FILE_SYSTEM == 1
++    return OPRT_NOT_FOUND;
++#else
++    tal_mutex_lock(lfs_mutex);
++    lfs_ssize_t size = lfs_getattr(&lfs, key, type, value, length);
++    tal_mutex_unlock(lfs_mutex);
++    if (size == LFS_ERR_NOATTR) return OPRT_NOT_FOUND;
++    return size == (lfs_ssize_t)length ? OPRT_OK : OPRT_KVS_RD_FAIL;
++#endif
++}
++
++int tal_kv_set_attr(const char *key, uint8_t type, const void *value, size_t length)
++{
++#if defined(ENABLE_FILE_SYSTEM) && ENABLE_FILE_SYSTEM == 1
++    return OPRT_NOT_SUPPORTED;
++#else
++    tal_mutex_lock(lfs_mutex);
++    int result = lfs_setattr(&lfs, key, type, value, length);
++    tal_mutex_unlock(lfs_mutex);
++    return result == 0 ? OPRT_OK : OPRT_KVS_WR_FAIL;
++#endif
++}
++
++void tal_kv_log_world_usage(void)
++{
+ #if !(defined(ENABLE_FILE_SYSTEM) && (ENABLE_FILE_SYSTEM == 1))
++    if (lfs_mutex == NULL) return;
++
++    lfs_dir_t dir;
++    struct lfs_info info;
++    unsigned maps[2] = {0};
++    unsigned materials[2] = {0};
++    unsigned portrait_bytes = 0, portraits = 0, other_bytes = 0, other_files = 0;
++    tal_mutex_lock(lfs_mutex);
++    int result = lfs_dir_open(&lfs, &dir, "/");
++    if (result == 0) {
++        while ((result = lfs_dir_read(&lfs, &dir, &info)) > 0) {
++            if (info.type != LFS_TYPE_REG) continue;
++            if (!strcmp(info.name, "ywyg_world0")) maps[0] = info.size;
++            else if (!strcmp(info.name, "ywyg_world1")) maps[1] = info.size;
++            else if (!strcmp(info.name, "ywyg_materials0")) materials[0] = info.size;
++            else if (!strcmp(info.name, "ywyg_materials1")) materials[1] = info.size;
++            else if (!strncmp(info.name, "ywyg_portrait_", sizeof("ywyg_portrait_") - 1)) {
++                portrait_bytes += info.size;
++                ++portraits;
++            } else {
++                other_bytes += info.size;
++                ++other_files;
++            }
++        }
++        lfs_dir_close(&lfs, &dir);
++    }
++    lfs_ssize_t used = lfs_fs_size(&lfs);
++    unsigned total = lfs.block_count;
++    unsigned block_size = lfs.cfg->block_size;
++    tal_mutex_unlock(lfs_mutex);
++
++    if (result < 0 || used < 0 || (unsigned)used > total) {
++        PR_WARN("World UF usage unavailable: directory=%d blocks=%d", result, (int)used);
++        return;
++    }
++    PR_NOTICE("World UF blocks: used=%u free=%u total=%u block_bytes=%u",
++              (unsigned)used, total - (unsigned)used, total, block_size);
++    PR_NOTICE("World UF file bytes: maps=%u/%u materials=%u/%u portraits=%u (%u files) other=%u (%u files)",
++              maps[0], maps[1], materials[0], materials[1], portrait_bytes, portraits, other_bytes, other_files);
++#endif
++}
++
++#if !(defined(ENABLE_FILE_SYSTEM) && (ENABLE_FILE_SYSTEM == 1))
+ lfs_t *tal_lfs_get(void)
+ {
+     return &lfs;

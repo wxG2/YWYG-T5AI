@@ -1,0 +1,149 @@
+{
+  "screen": [
+    480,
+    320
+  ],
+  "coordinates": "top-left x,y,width,height in pixels",
+  "png": {
+    "card_panel.png": {
+      "x": 18,
+      "y": 18,
+      "width": 444,
+      "height": 284
+    },
+    "chat_background.png": {
+      "x": 0,
+      "y": 0,
+      "width": 480,
+      "height": 320
+    },
+    "card_start.png": {
+      "x": 36,
+      "y": 238,
+      "width": 270,
+      "height": 48
+    },
+    "card_back.png": {
+      "x": 310,
+      "y": 238,
+      "width": 130,
+      "height": 48
+    },
+    "chat_idle.png": {
+      "x": 12,
+      "y": 260,
+      "width": 124,
+      "height": 48
+    },
+    "chat_recording.png": {
+      "x": 12,
+      "y": 260,
+      "width": 124,
+      "height": 48
+    },
+    "chat_playing.png": {
+      "x": 12,
+      "y": 260,
+      "width": 124,
+      "height": 48
+    },
+    "chat_back_arrow.png": {
+      "x": 12,
+      "y": 10,
+      "width": 44,
+      "height": 44
+    },
+    "chat_question.png": {
+      "x": 160,
+      "y": 66,
+      "width": 306,
+      "height": 36
+    },
+    "volume_icon.png": {
+      "x": 354,
+      "y": 20,
+      "width": 16,
+      "height": 16
+    },
+    "wave_0.png": {
+      "x": 263,
+      "y": 119,
+      "width": 100,
+      "height": 52
+    },
+    "wave_1.png": {
+      "x": 263,
+      "y": 119,
+      "width": 100,
+      "height": 52
+    },
+    "wave_2.png": {
+      "x": 263,
+      "y": 119,
+      "width": 100,
+      "height": 52
+    }
+  },
+  "dynamic": {
+    "card_avatar": [
+      63,
+      64,
+      96,
+      96
+    ],
+    "card_name": [
+      184,
+      42,
+      250,
+      27
+    ],
+    "card_details_scroll": [
+      184,
+      84,
+      250,
+      140
+    ],
+    "chat_avatar": [
+      26,
+      87,
+      96,
+      96
+    ],
+    "chat_name": [
+      160,
+      14,
+      181,
+      30
+    ],
+    "volume_slider": [
+      375,
+      8,
+      92,
+      40
+    ],
+    "question_text": [
+      168,
+      70,
+      290,
+      28
+    ],
+    "reply_scroll": [
+      160,
+      110,
+      306,
+      194
+    ],
+    "recording_hint": [
+      12,
+      224,
+      124,
+      24
+    ],
+    "recording_message": [
+      160,
+      186,
+      306,
+      28
+    ]
+  }
+}

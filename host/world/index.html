@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="gaming">
+  <meta name="theme-color" content="#f8f6ed">
+  <title>YWYG · World</title>
+  <link rel="icon" href="/bead-workshop/favicon.png">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./world.mjs"></script>
+</head>
+<body>
+  <header class="top wrap">
+    <a class="wordmark" href="./" aria-label="YWYG World">
+      <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      YWYG <span class="wordmark-world">WORLD</span>
+    </a>
+    <span id="connection" class="connection" data-state="waiting" role="status">等待 T5 同步</span>
+  </header>
+
+  <main class="wrap">
+    <div class="masthead">
+      <h1>You Want? <em>You Get!</em></h1>
+      <p>现实捕捉，世界安放。</p>
+    </div>
+    <div class="layout">
+      <section class="stage" aria-label="T5 世界场景">
+        <canvas id="world" aria-hidden="true" hidden></canvas>
+        <div class="awaiting" id="awaiting">
+          <span class="awaiting-mark" aria-hidden="true">✧</span>
+          <p id="stage-title">等待世界同步</p>
+          <small id="stage-hint">连接 T5 后，这里会显示它的世界。</small>
+        </div>
+        <div class="compass" id="compass" hidden aria-hidden="true"><span>N</span><i></i></div>
+        <div class="stage-tools" id="stage-tools" hidden>
+          <div class="view-buttons" role="group" aria-label="调整视角">
+            <button id="left" type="button" aria-label="向左旋转" title="向左旋转">↶</button>
+            <button id="right" type="button" aria-label="向右旋转" title="向右旋转">↷</button>
+            <button id="reset" type="button" aria-label="重置视角" title="重置视角">⌖</button>
+          </div>
+          <button id="motion" type="button">暂停动画</button>
+        </div>
+      </section>
+      <aside class="journal" aria-labelledby="journal-title">
+        <div class="journal-head">
+          <h2 id="journal-title">世界图鉴</h2>
+          <span id="count" hidden></span>
+        </div>
+        <div class="index">
+          <p id="index-empty">世界同步后，已放置的素材会出现在这里。</p>
+          <ul id="specimens"></ul>
+        </div>
+        <section id="detail" class="detail" aria-labelledby="character-name" hidden>
+          <div class="detail-title">
+            <h3 id="character-name"></h3>
+            <button id="close-card" type="button" aria-label="关闭资料" title="关闭资料">×</button>
+          </div>
+          <p id="character-location"></p>
+          <dl id="character-notes"></dl>
+        </section>
+      </aside>
+    </div>
+    <div class="legend">
+      <span id="position">T5 · 等待坐标</span>
+      <span id="view-hint" hidden>拖动场景旋转 · 点击素材查看图鉴</span>
+    </div>
+  </main>
+</body>
+</html>
