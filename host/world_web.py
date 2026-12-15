@@ -9,16 +9,16 @@ from struct import Struct
 from threading import Lock
 from time import monotonic
 
-from character_store import (
+from host.character_store import (
     CHARACTER_DIR, MAX_CHARACTER_JSON_BYTES, find_character_json,
     is_valid_character_id, validate_character_json,
 )
-from local_web import is_local_browser, send_content, send_file
+from host.local_web import is_local_browser, send_content, send_file
 
 
 PREFIX = "/world"
 SYNC_PATH = PREFIX + "/sync"
-ASSET_DIR = Path(__file__).resolve().parent / "host" / "world"
+ASSET_DIR = Path(__file__).resolve().parent / "world"
 SCRIPT = "text/javascript; charset=utf-8"
 FILES = {
     "": ("index.html", "text/html; charset=utf-8"),

@@ -45,6 +45,8 @@ The preview uses the Python standard library and local browser processing. No ac
 
 ## How a resident works
 
+[Firmware](src/) · [Companion apps](host/) · [Tests](tests/) · [Build tools](tools/)
+
 ```mermaid
 flowchart LR
   T[T5AI camera] -->|JPEG| H[Host receiver]
@@ -61,9 +63,9 @@ flowchart LR
 | Layer | Where to explore |
 | --- | --- |
 | **Capture** | [Photo spool](src/photo_spool.c) queues JPEGs across disconnections. The [receiver](receive_photo.py) acknowledges storage separately from generation. |
-| **Identity** | A named profile binds the [sprite](sprite_preprocess.py), portrait and history to a [local ID](character_store.py). A picture can still arrive without an identity. |
-| **World** | [Device saves](src/world_save.c) own placement on a 15 × 10 map. [Three.js](host/world/diorama.mjs) renders a read-only [mirror](world_web.py). |
-| **Conversation** | The [bridge](chat_bridge.py) selects up to ten complete turns within byte limits. [Voice](src/voice_chat.c) uses the board's audio path. |
+| **Identity** | A named profile binds the [sprite](host/sprite_preprocess.py), portrait and history to a [local ID](host/character_store.py). A picture can still arrive without an identity. |
+| **World** | [Device saves](src/world_save.c) own placement on a 15 × 10 map. [Three.js](host/world/diorama.mjs) renders a read-only [mirror](host/world_web.py). |
+| **Conversation** | The [bridge](host/chat_bridge.py) selects up to ten complete turns within byte limits. [Voice](src/voice_chat.c) uses the board's audio path. |
 | **Craft** | The [pattern engine](host/bead_workshop/pattern.mjs) matches a palette, limits colors and counts beads. The [renderer](host/bead_workshop/render.mjs) exports the result. |
 
 [Architecture, failure cases and data formats](docs/architecture.md) · [Setup and troubleshooting](docs/setup.md) · [Tests and contributing](CONTRIBUTING.md)

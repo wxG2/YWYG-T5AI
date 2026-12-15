@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import shutil
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 CHARACTER_DIR = ROOT / "generated" / "characters"
 CHARACTER_ID_MAX_LEN = 32
 CHARACTER_ID_RE = re.compile(r"^[a-z0-9_]{1,32}$")

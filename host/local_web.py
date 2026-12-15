@@ -6,7 +6,7 @@ from shutil import copyfileobj
 
 
 STUDIO_PREFIX = "/studio-assets/"
-STUDIO_DIR = Path(__file__).resolve().parent / "host" / "studio"
+STUDIO_DIR = Path(__file__).resolve().parent / "studio"
 STUDIO_ASSETS = {
     "studio.css": "text/css; charset=utf-8",
     "icons.svg": "image/svg+xml",

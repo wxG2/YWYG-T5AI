@@ -2,7 +2,7 @@
 
 from PIL import Image, ImageChops, ImageFilter
 
-from prepare_sprite import FRAME_EDGE, _limit_frame_colors, encode_device_png, encode_portrait_png, remove_background
+from host.prepare_sprite import FRAME_EDGE, _limit_frame_colors, encode_device_png, encode_portrait_png, remove_background
 
 CARD_PORTRAIT_EDGE = 64
 FRAME_PADDING = 2

@@ -15,7 +15,7 @@ import struct
 import sys
 import zlib
 from PIL import Image
-from prepare_sprite import encode_portrait_png
+from host.prepare_sprite import encode_portrait_png
 
 out = Path(sys.argv[1])
 for index, filename in enumerate(sys.argv[2:]):

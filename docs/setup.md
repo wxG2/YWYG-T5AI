@@ -59,7 +59,7 @@ Stop the plain receiver before starting the combined service. Check your service
 python receive_photo.py --workflow-port "${T5_PORT:?set T5_PORT}" --chat
 ```
 
-[Photo studio](http://127.0.0.1:8080/photo-to-world/) and [workshop](http://127.0.0.1:8080/bead-workshop/) are local browser pages. Uploads can trigger billed requests. To test with your own art without invoking image generation, use a plain receiver and `python import_photo.py path/to/image.png` in another activated shell.
+[Photo studio](http://127.0.0.1:8080/photo-to-world/) and [workshop](http://127.0.0.1:8080/bead-workshop/) are local browser pages. Uploads can trigger billed requests. To test with your own art without invoking image generation, use a plain receiver and `python -m host.import_photo path/to/image.png` in another activated shell.
 
 ## Troubleshooting
 

@@ -88,7 +88,7 @@ class WorldWebTest(WorldWebServerTest):
         self.assertEqual(moved["pose"], {"cell": 94, "facing": 2})
         self.assertEqual(self.state()["map"], initial["map"])
 
-        with patch("world_web.monotonic", return_value=float("inf")):
+        with patch("host.world_web.monotonic", return_value=float("inf")):
             self.assertFalse(self.state(initial["layout"])["online"])
         self.assertEqual(self.sync(packet(4, 94)), 409)
         self.assertEqual(self.sync(packet(4, 94, layout=True)), 204)
@@ -116,7 +116,7 @@ class WorldWebTest(WorldWebServerTest):
             "name": "小树", "first_greeting": "你好", "personality": ["安静", "好奇"],
             "backstory": "在湖边出生", "system_prompt": "private",
         }), encoding="utf-8")
-        with patch("world_web.CHARACTER_DIR", root):
+        with patch("host.world_web.CHARACTER_DIR", root):
             status, _ = self.request("GET", "/world/character/role_1")
             self.assertEqual(status, 404)
             self.assertEqual(self.sync(packet(1, 95, layout=True, placed=True)), 204)

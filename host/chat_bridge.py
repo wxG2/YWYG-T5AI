@@ -15,14 +15,14 @@ import tempfile
 import threading
 import time
 
-from character_store import (
+from host.character_store import (
     CHARACTER_DIR,
     find_character_json,
     is_valid_character_id,
     validate_character_json,
 )
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 DEMO = ROOT / 'host/workflow_client/build/workflow_variables_demo'
 DEFAULT_PORT = 8081
 CREDENTIAL_FIELDS = {

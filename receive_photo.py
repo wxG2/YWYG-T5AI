@@ -21,11 +21,11 @@ from threading import Lock, Thread
 import time
 from zlib import compress, crc32
 
-import chat_bridge
+from host import chat_bridge
 from bead_workshop import serve_bead_workshop
-from local_web import is_local_browser, send_content, send_file, serve_studio_asset
-from world_web import SYNC_PATH, WorldMirror, receive_world, serve_world
-from character_store import (
+from host.local_web import is_local_browser, send_content, send_file, serve_studio_asset
+from host.world_web import SYNC_PATH, WorldMirror, receive_world, serve_world
+from host.character_store import (
     CHARACTER_DIR,
     MAX_CHARACTER_JSON_BYTES,
     find_character_json,
@@ -37,6 +37,7 @@ from character_store import (
 
 
 ROOT = Path(__file__).resolve().parent
+HOST_DIR = ROOT / "host"
 
 # Set to True and restart the Mac receiver to enable World sync and the browser view.
 ENABLE_WEB_WORLD = True
@@ -49,7 +50,7 @@ PHOTO_MAX_BYTES = 4 * 1024 * 1024
 IMPORT_LIMIT = 8
 UPLOAD_PAGE = "/photo-to-world/"
 UPLOAD_JOBS = UPLOAD_PAGE + "jobs"
-UPLOAD_ASSET_DIR = ROOT / "host" / "photo_to_world"
+UPLOAD_ASSET_DIR = HOST_DIR / "photo_to_world"
 UPLOAD_ASSETS = {
     UPLOAD_PAGE: ("index.html", "text/html; charset=utf-8"),
     UPLOAD_PAGE + "style.css": ("style.css", "text/css; charset=utf-8"),
@@ -97,7 +98,7 @@ def compact_card_profile(path, character_id):
 def recent_materials(directory, *, include_profiles=False):
     """Pack the newest ready pairs of indexed PNGs and optional display profiles."""
     from PIL import Image
-    from prepare_sprite import encode_indexed_png
+    from host.prepare_sprite import encode_indexed_png
 
     candidates = []
     for bundle in directory.iterdir() if directory.is_dir() else ():
@@ -216,7 +217,7 @@ def device_image(source, tempdir):
 
 def prepare_device_sprite(source, tempdir, *, second_frame=None):
     sprite = tempdir / "sprite.png"
-    command = [sys.executable, str(ROOT / "prepare_sprite.py"), str(source), str(sprite)]
+    command = [sys.executable, str(HOST_DIR / "prepare_sprite.py"), str(source), str(sprite)]
     if second_frame is None:
         subprocess.run(command, check=True)
     else:
@@ -254,7 +255,7 @@ def workflow_worker(server, port, prompt, region):
             with tempfile.TemporaryDirectory(prefix="ywyg-workflow-") as temp:
                 tempdir = Path(temp)
                 result = subprocess.run(
-                    [sys.executable, str(ROOT / "run_photo_workflow.py"),
+                    [sys.executable, str(HOST_DIR / "run_photo_workflow.py"),
                      "--port", port, "--image", str(filename),
                      "--prompt", prompt, "--region", region,
                      "--output-dir", str(tempdir)],
@@ -271,7 +272,7 @@ def workflow_worker(server, port, prompt, region):
                 if not images:
                     raise RuntimeError("Workflow client finished without saving any image files")
                 try:
-                    from sprite_preprocess import prepare_workflow_sheets
+                    from host.sprite_preprocess import prepare_workflow_sheets
 
                     first = images[0]
                     second = images[1] if len(images) > 1 else None
@@ -478,7 +479,7 @@ class PhotoReceiver(BaseHTTPRequestHandler):
             if data[25] != 3:
                 try:
                     from PIL import Image
-                    from prepare_sprite import encode_portrait_png
+                    from host.prepare_sprite import encode_portrait_png
                 except ImportError:
                     pass
                 else:

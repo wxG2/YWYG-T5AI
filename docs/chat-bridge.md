@@ -22,7 +22,7 @@ cmake --build host/workflow_client/build --target workflow_variables_demo -j 4
 
 看到 `Waiting for photos on port 8080` 和 `Chat bridge listening on 0.0.0.0:8081` 后即可使用。Ctrl+C 会停止两个服务。T5 使用 `include/camera_wifi_config.h` 中的 `PHOTO_RECEIVER_IP` 作为 Mac 的地址。修改固件配置后，需要重新构建并烧录。
 
-只需要聊天桥接时，可以运行 `.venv/bin/python chat_bridge.py --serial-port /dev/cu.YOUR_T5_PORT`。`--serial-port` 通过调试命令读取设备凭据，也可以省略该选项并设置环境变量 `TUYA_DEVICE_ID`、`TUYA_SECRET_KEY` 和 `TUYA_LOCAL_KEY`。
+只需要聊天桥接时，可以运行 `.venv/bin/python -m host.chat_bridge --serial-port /dev/cu.YOUR_T5_PORT`。`--serial-port` 通过调试命令读取设备凭据，也可以省略该选项并设置环境变量 `TUYA_DEVICE_ID`、`TUYA_SECRET_KEY` 和 `TUYA_LOCAL_KEY`。
 
 ## 拍照绑定与手动导入
 
@@ -35,7 +35,7 @@ T5 拍照上传后，如果云端返回含非空 `name` 的角色 JSON，Mac 会
 也可以手动绑定现有图片和 JSON。每次指定一张图片：
 
 ```sh
-.venv/bin/python import_photo.py generated/YOUR_CHARACTER.png \
+.venv/bin/python -m host.import_photo generated/YOUR_CHARACTER.png \
   --character-bg generated/workflow-output-1hic6g.json
 ```
 

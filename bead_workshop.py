@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 from urllib.parse import parse_qs
 
-from character_store import CHARACTER_DIR, MAX_CHARACTER_JSON_BYTES, is_valid_character_id, validate_character_json
-from local_web import is_local_browser, send_content, send_file, serve_studio_asset
+from host.character_store import CHARACTER_DIR, MAX_CHARACTER_JSON_BYTES, is_valid_character_id, validate_character_json
+from host.local_web import is_local_browser, send_content, send_file, serve_studio_asset
 
 
 PREFIX = "/bead-workshop"
@@ -65,8 +65,8 @@ def character_options():
 def send_processed_image(request, path, *, first_pose, strip_background):
     try:
         from PIL import Image
-        from prepare_sprite import remove_background
-        from sprite_preprocess import extract_first_pose
+        from host.prepare_sprite import remove_background
+        from host.sprite_preprocess import extract_first_pose
     except ImportError:
         request.send_error(503, "Install Pillow for character image processing")
         return

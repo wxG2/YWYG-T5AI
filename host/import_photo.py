@@ -8,7 +8,7 @@ import sys
 import subprocess
 import tempfile
 
-from character_store import (
+from host.character_store import (
     CHARACTER_DIR,
     make_character_id,
     save_character_bundle,

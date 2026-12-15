@@ -10,7 +10,7 @@ import time
 import unittest
 from unittest import mock
 
-import chat_bridge
+from host import chat_bridge
 
 
 class FakeProcess:

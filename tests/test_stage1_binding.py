@@ -17,9 +17,8 @@ from zlib import crc32, decompress
 
 from PIL import Image
 
-import character_store
-import import_photo
-from prepare_sprite import encode_portrait_png, prepare_sprite_sheet
+from host import character_store, import_photo
+from host.prepare_sprite import encode_portrait_png, prepare_sprite_sheet
 import receive_photo
 
 
@@ -57,7 +56,6 @@ class Stage1BindingTest(unittest.TestCase):
         photo = BytesIO()
         Image.new("RGB", (64, 64), (200, 100, 50)).save(photo, format="JPEG")
         self.photo = photo.getvalue()
-        (self.root / "prepare_sprite.py").symlink_to(Path(__file__).resolve().parents[1] / "prepare_sprite.py")
 
     def connect(self, *args, **kwargs):
         client, server = socket.socketpair()

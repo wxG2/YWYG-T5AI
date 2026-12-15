@@ -11,7 +11,7 @@ import time
 import serial
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 DEMO = ROOT / "host" / "workflow_client" / "build" / "workflow_variables_demo"
 PREFIX = b"YWYG_CREDENTIALS:"
 

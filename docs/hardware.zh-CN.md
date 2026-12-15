@@ -79,7 +79,7 @@ QR 码扫描使用 `third_party/quirc` 中附带的 ISC 许可 quirc 库。扫�
 
 示例：
 ```sh
-.venv/bin/python run_photo_workflow.py \
+.venv/bin/python -m host.run_photo_workflow \
   --port /dev/cu.YOUR_T5_PORT --image photos/example.jpg \
   --prompt 'Preserve the subject and redraw the photo as a pixel illustration.'
 ```
@@ -106,9 +106,9 @@ python3 -m venv .venv
 
 分成两个端口的原因：分开端口主要是因为它们使用不同的通信方式。照片接收端处理 HTTP 请求，聊天桥接端处理持续连接的 JSON 消息。分开监听让两套服务各自处理自己的连接。这样可以并行工作，但并行本身不要求必须用两个端口。后续也可以用一个服务根据请求类型分流，但现在先以简单实现优先。
 
-保持已激活的 T5 通过 USB 连接，并关闭串口监视器。上传确认表示 JPEG 已收到。生成状态请查看接收端的终端输出。接收端会依次处理最多八张等待中的照片。如果队列已满，它会保存 JPEG 并返回 HTTP 503，让 T5 使用相同的照片 ID 重试。每次成功接收上传都可能触发云端请求，因此只应在可信网络中启用此模式。停止接收端会丢弃排队的任务，但 JPEG 和回执仍会保留在磁盘上。若要恢复丢失的工作流任务，请使用已保存的 JPEG 运行 `run_photo_workflow.py`。本地演示禁用了 TLS 验证，仅适用于受控的开发环境。
+保持已激活的 T5 通过 USB 连接，并关闭串口监视器。上传确认表示 JPEG 已收到。生成状态请查看接收端的终端输出。接收端会依次处理最多八张等待中的照片。如果队列已满，它会保存 JPEG 并返回 HTTP 503，让 T5 使用相同的照片 ID 重试。每次成功接收上传都可能触发云端请求，因此只应在可信网络中启用此模式。停止接收端会丢弃排队的任务，但 JPEG 和回执仍会保留在磁盘上。若要恢复丢失的工作流任务，请使用已保存的 JPEG 运行 `host/run_photo_workflow.py`。本地演示禁用了 TLS 验证，仅适用于受控的开发环境。
 
-启用结果功能的 T5 固件还会为每次排队上传分配唯一的随机结果令牌。T5 会在后台工作线程中向 Mac 轮询结果，并将完成的图像保存到相册。对白底横排四姿势图，Mac 分别提取两张图的最左姿势，按首帧检测到的 `unfake` 像素网格对齐，两帧共用裁剪范围和缩放比例。World 使用 32 × 32 的两帧横拼图；角色卡独立导出每帧 64 × 64 的 `portrait.png`，两帧竖排。只有首张四姿势图可用时生成静态图。其他布局沿用 `prepare_sprite.py` 的普通素材处理。当工作流返回有效且 `name` 非空的角色 JSON 时，Mac 会分配一个由拼音和时间戳组成的 ID，并将所有原始图像、`sprite.png`、`character.json` 和空的 `history.json` 保存到 `generated/characters/<id>/`。T5 会将精灵图保存为 `c_<id>.png`；将其放入 World 后会保存对应 ID，并启用[角色聊天](chat-bridge.md)。如果角色 JSON 缺失或无效，原始图像会保存到 `generated/`，精灵图仍会发送，但不会绑定角色。普通素材默认使用 `box` 缩放滤镜，两条处理路径都移除与边缘相连的近白色背景；这种启发式处理可能会保留背景，或误删部分主体的浅色区域。如果处理失败，任务会失败，原始图像仍保留在 `generated/`。已完成的任务会在 15 分钟后过期；重启接收端也会清除待处理任务。图像保存后，设备会显示 `Generated image saved`，否则会报告失败或超时。如果相册已经打开，请关闭后重新打开以刷新列表。
+启用结果功能的 T5 固件还会为每次排队上传分配唯一的随机结果令牌。T5 会在后台工作线程中向 Mac 轮询结果，并将完成的图像保存到相册。对白底横排四姿势图，Mac 分别提取两张图的最左姿势，按首帧检测到的 `unfake` 像素网格对齐，两帧共用裁剪范围和缩放比例。World 使用 32 × 32 的两帧横拼图；角色卡独立导出每帧 64 × 64 的 `portrait.png`，两帧竖排。只有首张四姿势图可用时生成静态图。其他布局沿用 `host/prepare_sprite.py` 的普通素材处理。当工作流返回有效且 `name` 非空的角色 JSON 时，Mac 会分配一个由拼音和时间戳组成的 ID，并将所有原始图像、`sprite.png`、`character.json` 和空的 `history.json` 保存到 `generated/characters/<id>/`。T5 会将精灵图保存为 `c_<id>.png`；将其放入 World 后会保存对应 ID，并启用[角色聊天](chat-bridge.md)。如果角色 JSON 缺失或无效，原始图像会保存到 `generated/`，精灵图仍会发送，但不会绑定角色。普通素材默认使用 `box` 缩放滤镜，两条处理路径都移除与边缘相连的近白色背景；这种启发式处理可能会保留背景，或误删部分主体的浅色区域。如果处理失败，任务会失败，原始图像仍保留在 `generated/`。已完成的任务会在 15 分钟后过期；重启接收端也会清除待处理任务。图像保存后，设备会显示 `Generated image saved`，否则会报告失败或超时。如果相册已经打开，请关闭后重新打开以刷新列表。
 
 本地结果端点使用未加密的 bearer token，而非经身份验证的 TLS：任何能够监听网络流量的人都可以获取结果，现有上传端点也未进行身份验证。仅在可信网络中使用此开发配置。相册使用 RAM，设备重启后照片会丢失；超过 20 张上限时，最旧的照片会被移除。
 
@@ -150,7 +150,7 @@ cc -Wall -Wextra -Werror -fsanitize=undefined -g -Isrc -I.build/include \
 按上文所述启动 `receive_photo.py`，可选择是否带 `--workflow-port`。将 T5 和 Mac 连接到同一网络，并确认接收端地址与固件中的 `PHOTO_RECEIVER_IP` 一致。在 Mac 上排队一个或多个本地图像：
 
 ```sh
-python3 import_photo.py ~/Pictures/example.png ~/Pictures/photo.jpg
+python3 -m host.import_photo ~/Pictures/example.png ~/Pictures/photo.jpg
 ```
 
 该命令使用与工作流结果相同的规则转换图像，并将其加入正在运行的接收端队列。T5 大约每五秒检查一次导入队列，将图像保存到现有相册，并确认每次保存。命令会报告图像已排队；收到确认后，接收端会打印 `Image imported into device album`。内存中最多可等待八张图像。请保持接收端运行，直到它报告完成；重启接收端会清空导入队列。
@@ -171,8 +171,8 @@ python3 -m venv .venv
 将生成的图像转换为透明 PNG，以便放入 T5 相册：
 
 ```sh
-.venv/bin/python prepare_sprite.py generated/workflow-image-zd491n.jpeg generated/sprite.png
-python3 import_photo.py generated/sprite.png
+.venv/bin/python -m host.prepare_sprite generated/workflow-image-zd491n.jpeg generated/sprite.png
+python3 -m host.import_photo generated/sprite.png
 ```
 
 脚本默认输出 64 × 64 RGBA PNG，最长边不超过 64 像素，文件大小不超过 24 KiB。脚本会保留已有透明度；对于不透明输入，会移除与边缘相连的近白色背景。此启发式处理可能会残留非白色背景，或误删与边缘相连的浅色主体。导入前请检查结果。导入命令仍会使用接收端现有的 PNG 转换流程处理文件。
@@ -180,17 +180,17 @@ python3 import_photo.py generated/sprite.png
 可以用两张本地图生成 64 × 32 动画素材。脚本会把两张图分别缩放到 32 × 32 并对齐底部，每帧最多使用 16 种颜色（含透明色）。
 
 ```sh
-.venv/bin/python prepare_sprite.py idle-0.png generated/idle.png --second-frame idle-1.png
-python3 import_photo.py generated/idle.png
+.venv/bin/python -m host.prepare_sprite idle-0.png generated/idle.png --second-frame idle-1.png
+python3 -m host.import_photo generated/idle.png
 ```
 
 如需在相同源图和设置下比较缩放滤镜，请分别生成并导入各个版本：
 
 ```sh
-.venv/bin/python prepare_sprite.py generated/workflow-image-zd491n.jpeg generated/sprite-nearest.png --resampling nearest
-.venv/bin/python prepare_sprite.py generated/workflow-image-zd491n.jpeg generated/sprite-box.png --resampling box
-.venv/bin/python prepare_sprite.py generated/workflow-image-zd491n.jpeg generated/sprite-lanczos.png --resampling lanczos
-python3 import_photo.py generated/sprite-nearest.png generated/sprite-box.png generated/sprite-lanczos.png
+.venv/bin/python -m host.prepare_sprite generated/workflow-image-zd491n.jpeg generated/sprite-nearest.png --resampling nearest
+.venv/bin/python -m host.prepare_sprite generated/workflow-image-zd491n.jpeg generated/sprite-box.png --resampling box
+.venv/bin/python -m host.prepare_sprite generated/workflow-image-zd491n.jpeg generated/sprite-lanczos.png --resampling lanczos
+python3 -m host.import_photo generated/sprite-nearest.png generated/sprite-box.png generated/sprite-lanczos.png
 ```
 
 接收端确认每张图像导入后，刷新 World 材料栏并将这些版本并排放置。在设备上比较面部细节、轮廓和透明边缘；World 渲染器仍会将每张图像缩放到 32 × 32 图块。`box` 为默认滤镜，会对像素取平均；`nearest` 会保留清晰的像素边缘；`lanczos` 会应用更锐利的滤波缩放。效果因图像而异。为了便于辨认，可一次只导入并放置一个版本。

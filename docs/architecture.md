@@ -6,13 +6,13 @@
 
 [The camera](../src/main.c) queues a JPEG in a [flash spool](../src/photo_spool.c). The host answers `HEAD /photo` with protocol version 1. A matching acknowledgement for `POST /photo` lets the device retire its queued photo. The host stores input under `photos/`. A full generation queue can return 503 even after storage. Retries must retain the photo ID.
 
-[The receiver](../receive_photo.py) can run without generation. With a workflow port, a worker consumes up to eight waiting jobs and invokes [the serial and workflow adapter](../run_photo_workflow.py). A result token is a bearer capability. Restarting loses in-memory jobs. Keep tokens and request URLs out of logs.
+[The receiver](../receive_photo.py) can run without generation. With a workflow port, a worker consumes up to eight waiting jobs and invokes [the serial and workflow adapter](../host/run_photo_workflow.py). A result token is a bearer capability. Restarting loses in-memory jobs. Keep tokens and request URLs out of logs.
 
 ## 2. A sprite can exist without a resident
 
-[Preprocessing](../sprite_preprocess.py) extracts the first pose from matching sheets. Two compatible inputs give two 32 × 32 world frames side by side and two 64 × 64 portrait frames stacked vertically. A single input can yield a static image. Near-white edge removal can damage pale subjects.
+[Preprocessing](../host/sprite_preprocess.py) extracts the first pose from matching sheets. Two compatible inputs give two 32 × 32 world frames side by side and two 64 × 64 portrait frames stacked vertically. A single input can yield a static image. Near-white edge removal can damage pale subjects.
 
-[The store](../character_store.py) accepts local IDs matching `[a-z0-9_]{1,32}`. A named profile must fit 12,000 UTF-8 bytes. A typical directory looks like this (illustrative, no actual user data).
+[The store](../host/character_store.py) accepts local IDs matching `[a-z0-9_]{1,32}`. A named profile must fit 12,000 UTF-8 bytes. A typical directory looks like this (illustrative, no actual user data).
 
 ```text
 generated/characters/lantern_202601010900/
@@ -27,13 +27,13 @@ The profile is published last. Missing or invalid profile data can leave usable 
 
 ## 3. Two conversation paths
 
-[Text](../chat_bridge.py) goes through the host workflow client. [Direct voice](../src/voice_chat.c) sends audio from the board and uses the bridge for context and completed turns. The bridge checks the voice token and rejects conflicting reuse of a turn ID. The token does not protect the whole TCP service.
+[Text](../host/chat_bridge.py) goes through the host workflow client. [Direct voice](../src/voice_chat.c) sends audio from the board and uses the bridge for context and completed turns. The bridge checks the voice token and rejects conflicting reuse of a turn ID. The token does not protect the whole TCP service.
 
 History is stored per ID. The prompt takes the newest complete question/answer pairs that fit **10 turns, 6,000 history bytes and 15,000 serialized parameter bytes**. The on-disk record can be longer. This is recent context, with no demonstrated long-term retrieval or autonomous planning.
 
 ## 4. One authoritative world
 
-[World sync](../src/world_sync.c) sends a full layout or a lightweight pose to `/world/sync`. The [mirror](../world_web.py) expects a 15 × 10 grid and up to 16 material slots. A mismatched pose gets HTTP 409 to request a new snapshot. The mirror marks an inactive device offline after eight seconds. Closing the viewer neither deletes residents nor starts a simulation.
+[World sync](../src/world_sync.c) sends a full layout or a lightweight pose to `/world/sync`. The [mirror](../host/world_web.py) expects a 15 × 10 grid and up to 16 material slots. A mismatched pose gets HTTP 409 to request a new snapshot. The mirror marks an inactive device offline after eight seconds. Closing the viewer neither deletes residents nor starts a simulation.
 
 The [workshop](../bead_workshop.py) reads local character images in receiver mode. Its standalone entry serves only allowlisted assets and an empty character endpoint. Pixel sampling, color matching, undo and exports live in the browser.
 

@@ -45,6 +45,8 @@ python3 bead_workshop.py
 
 ## 一个居民是怎样诞生的
 
+[板端固件](src/) · [电脑端服务](host/) · [测试](tests/) · [构建工具](tools/)
+
 ```mermaid
 flowchart LR
   T[T5AI 相机] -->|JPEG| H[电脑接收端]
@@ -61,9 +63,9 @@ flowchart LR
 | 环节 | 从哪里读代码 |
 | --- | --- |
 | 拍照 | [离线队列](src/photo_spool.c)在断网时暂存 JPEG。[接收端](receive_photo.py)确认照片落盘后，生图仍可能失败。 |
-| 身份 | [角色目录](character_store.py)通过本地 ID 关联[精灵图](sprite_preprocess.py)、立绘和历史。缺少有效名字时仍可交付普通素材。 |
-| 小镇 | [板端存档](src/world_save.c)保存 15 × 10 地图的布置。[网页](host/world/diorama.mjs)只读展示[同步状态](world_web.py)。 |
-| 对话 | [聊天桥接](chat_bridge.py)在字节预算内最多选取十轮完整问答。[语音](src/voice_chat.c)走板端音频链路。 |
+| 身份 | [角色目录](host/character_store.py)通过本地 ID 关联[精灵图](host/sprite_preprocess.py)、立绘和历史。缺少有效名字时仍可交付普通素材。 |
+| 小镇 | [板端存档](src/world_save.c)保存 15 × 10 地图的布置。[网页](host/world/diorama.mjs)只读展示[同步状态](host/world_web.py)。 |
+| 对话 | [聊天桥接](host/chat_bridge.py)在字节预算内最多选取十轮完整问答。[语音](src/voice_chat.c)走板端音频链路。 |
 | 手作 | [图纸算法](host/bead_workshop/pattern.mjs)匹配色卡、限制颜色、统计用量，[渲染器](host/bead_workshop/render.mjs)负责导出。 |
 
 [架构与故障边界](docs/architecture.md) · [测试与贡献](CONTRIBUTING.md)
