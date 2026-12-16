@@ -5,9 +5,9 @@
 **English** · [简体中文](README.zh-CN.md)　／　[Demo](docs/demo.md) · [Try it](#try-it-without-a-board) · [T5AI setup](docs/setup.md) · [Roadmap](#roadmap)
 
 </div>
+/Users/weixiang/Agent/tuya-work/YWYG/video/YWYG-demo-v3/YWYG-demo-v3.mp4
 
 # YWYG · You Want? You Get!
-
 **Photograph something you love. Give it a home in a tiny town.**
 
 In the hardware demo, a tabby called Hugao goes from a camera photo to a pixel resident with a story. Pick Hugao in the browser, edit the pattern, and you can make the same cat out of beads.
