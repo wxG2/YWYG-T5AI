@@ -27,6 +27,6 @@ The framework contains cryptographic test fixtures, including private-key exampl
 | QR reader | [quirc ISC notice](third_party/quirc/LICENSE) must accompany copies. |
 | Fonts and character data | Retain [Noto Sans SC](third_party/noto-sans-sc/OFL.txt), [Source Han Sans](third_party/source-han-sans/OFL.txt) and [Unicode](third_party/source-han-sans/UNICODE-LICENSE.txt) notices. Verify subset naming, reserved names and icon sources before binary release. |
 | Palettes | [Source notes](host/bead_workshop/palette-credits.html) and [beadcolors MIT](host/bead_workshop/beadcolors-MIT.txt). MakeBead compilation uses [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Retain source links and transformation notes. Review underlying tables separately. The Artkal M table is excluded. |
-| Artwork and recordings | This source edition uses replacement board UI graphics and a pixel cat example. The original recording, photos, voices, generated character library and music are excluded. |
+| Artwork and recordings | This source edition uses replacement board UI graphics and a pixel cat example. The demo is hosted separately as a GitHub attachment. The source license does not grant rights to the footage, photos, voices, generated characters or music in the video. |
 
 **中文** · YWYG 原创源代码采用 Apache 2.0。第三方代码和数据沿用各自条款。这里使用的是 `rtc-tcp-client`，未包含 Agentic Kit 单列的专有 `rtc-client` 模块。设备激活与云端服务需自行配置。

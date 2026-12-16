@@ -4,9 +4,9 @@
 
 **T5AI · 75 s · Mandarin · [English caption track](demo.en.vtt)**
 
-This is a scene guide to a local hardware recording. The source release includes a scene guide and English captions. The original footage is excluded. The timecodes describe the edit, including shortened waits, and cannot be used to measure latency.
+[Watch the hardware demo](../README.md#demo--75-seconds-on-the-bench) or follow the scenes below. Some waits were shortened in the edit, so the timestamps cannot be used to measure latency.
 
-以下是实机录像的分镜。本仓库提供分镜和英文字幕，不含原片，时间按剪辑版标注，不能据此估算生图或对话延迟。
+[观看实机演示](../README.zh-CN.md#75-秒实机演示)，或对照下方分镜阅读。视频剪短了部分等待时间，不能据此估算生图或对话延迟。
 
 | Time | On screen | 画面与原声 |
 | --- | --- | --- |

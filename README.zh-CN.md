@@ -1,8 +1,8 @@
-[![YWYG · You Want? You Get! 从屏幕里的小猫到手里的拼豆](docs/assets/ywyg.svg)](docs/demo.md)
+[![YWYG · You Want? You Get! 从屏幕里的小猫到手里的拼豆](docs/assets/ywyg.svg)](#75-秒实机演示)
 
 <div align="center">
 
-[English](README.md) · **简体中文**　／　[实机分镜](docs/demo.md) · [快速开始](#没有开发板也能试) · [硬件手册](docs/hardware.zh-CN.md) · [路线图](#路线图)
+[English](README.md) · **简体中文**　／　[观看演示](#75-秒实机演示) · [快速开始](#没有开发板也能试) · [硬件手册](docs/hardware.zh-CN.md) · [路线图](#路线图)
 
 </div>
 
@@ -17,6 +17,8 @@ YWYG 是一款基于 **Tuya T5AI** 的实验性相机游戏。开发板运行小
 > **硬件原型。** 无需开发板即可试用下方的离线工坊。完整拍照体验需要自行准备开发板和云端配置。[组件许可](THIRD_PARTY.md) · [网络与隐私](SECURITY.md)
 
 ## 75 秒实机演示
+
+https://github.com/user-attachments/assets/9dacc1f5-1e93-4766-ac29-691eddf533c7
 
 | 时间 | 看点 |
 | --- | --- |

@@ -1,13 +1,13 @@
-[![YWYG — You Want? You Get! A cat goes from a pocket-sized world to a bead pattern.](docs/assets/ywyg.svg)](docs/demo.md)
+[![YWYG — You Want? You Get! A cat goes from a pocket-sized world to a bead pattern.](docs/assets/ywyg.svg)](#demo--75-seconds-on-the-bench)
 
 <div align="center">
 
-**English** · [简体中文](README.zh-CN.md)　／　[Demo](docs/demo.md) · [Try it](#try-it-without-a-board) · [T5AI setup](docs/setup.md) · [Roadmap](#roadmap)
+**English** · [简体中文](README.zh-CN.md)　／　[Watch demo](#demo--75-seconds-on-the-bench) · [Try it](#try-it-without-a-board) · [T5AI setup](docs/setup.md) · [Roadmap](#roadmap)
 
 </div>
-/Users/weixiang/Agent/tuya-work/YWYG/video/YWYG-demo-v3/YWYG-demo-v3.mp4
 
 # YWYG · You Want? You Get!
+
 **Photograph something you love. Give it a home in a tiny town.**
 
 In the hardware demo, a tabby called Hugao goes from a camera photo to a pixel resident with a story. Pick Hugao in the browser, edit the pattern, and you can make the same cat out of beads.
@@ -17,6 +17,8 @@ YWYG is an experimental camera game for the **Tuya T5AI**. The board runs the wo
 > **Hardware prototype.** Try the offline workshop below. The full camera experience requires your own board and cloud configuration. [Component licenses](THIRD_PARTY.md) · [Network and privacy](SECURITY.md)
 
 ## Demo · 75 seconds on the bench
+
+https://github.com/user-attachments/assets/9dacc1f5-1e93-4766-ac29-691eddf533c7
 
 | Time | What to look for |
 | --- | --- |
