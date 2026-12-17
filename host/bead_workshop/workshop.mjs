@@ -889,13 +889,14 @@ async function loadCharacterOptions() {
 }
 
 updateSettingsLabels();
-const spriteToken = new URLSearchParams(location.hash.slice(1)).get('sprite');
+const staticSite = document.documentElement.hasAttribute("data-static");
+const spriteToken = !staticSite && new URLSearchParams(location.hash.slice(1)).get('sprite');
 if (/^[a-f0-9]{32}$/.test(spriteToken ?? '')) {
   loadImage('生成的像素素材', () => fetchBlob(
     `/result/${spriteToken}`, '找不到这张素材。它可能已过期，请回到照片生图页。',
   ));
 }
 loadPalettes().catch(() => status('色卡加载失败。请刷新页面重试。'));
-loadCharacterOptions().catch(() => {
+if (!staticSite) loadCharacterOptions().catch(() => {
   character.options[0].textContent = '角色列表无法读取';
 });
