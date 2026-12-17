@@ -2,7 +2,7 @@
 
 <div align="center">
 
-[English](README.md) · **简体中文**　／　[观看演示](#75-秒实机演示) · [快速开始](#没有开发板也能试) · [硬件手册](docs/hardware.zh-CN.md) · [路线图](#路线图)
+[English](README.md) · **简体中文**　／　[观看演示](#75-秒实机演示) · **[在线拼豆](https://wxg2.github.io/YWYG-T5AI/zh/)** · [快速开始](#没有开发板也能试) · [硬件手册](docs/hardware.zh-CN.md) · [路线图](#路线图)
 
 </div>
 
@@ -30,6 +30,12 @@ https://github.com/user-attachments/assets/9dacc1f5-1e93-4766-ac29-691eddf533c7
 [查看中英双语分镜 →](docs/demo.md) 影片剪短了部分等待时间。记住上一轮的名字展示了短期上下文，角色自主生活仍是研究目标。
 
 ## 没有开发板也能试
+
+**[打开拼豆工坊 →](https://wxg2.github.io/YWYG-T5AI/zh/)**　无需安装或登录。试拼小橘猫，或导入自己的照片，逐格修改，再下载 PNG 图纸和 CSV 用量清单。图片只在浏览器里处理。
+
+[![拼豆工坊中的橘猫图纸、色卡和导出面板](docs/assets/workshop.zh-CN.png)](https://wxg2.github.io/YWYG-T5AI/zh/)
+
+### 离线运行
 
 准备 Python 3.11+ 和现代浏览器，在仓库根目录运行
 

@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**English** · [简体中文](README.zh-CN.md)　／　[Watch demo](#demo--75-seconds-on-the-bench) · [Try it](#try-it-without-a-board) · [T5AI setup](docs/setup.md) · [Roadmap](#roadmap)
+**English** · [简体中文](README.zh-CN.md)　／　[Watch demo](#demo--75-seconds-on-the-bench) · **[Open Bead Workshop](https://wxg2.github.io/YWYG-T5AI/)** · [Try it](#try-it-without-a-board) · [T5AI setup](docs/setup.md) · [Roadmap](#roadmap)
 
 </div>
 
@@ -14,7 +14,7 @@ In the hardware demo, a tabby called Hugao goes from a camera photo to a pixel r
 
 YWYG is an experimental camera game for the **Tuya T5AI**. The board runs the world. A companion computer prepares sprites and keeps a separate conversation history for each resident. A configured Tuya workflow supplies generation and dialogue.
 
-> **Hardware prototype.** Try the offline workshop below. The full camera experience requires your own board and cloud configuration. [Component licenses](THIRD_PARTY.md) · [Network and privacy](SECURITY.md)
+> **Hardware prototype.** Try the workshop online or offline below. The full camera experience requires your own board and cloud configuration. [Component licenses](THIRD_PARTY.md) · [Network and privacy](SECURITY.md)
 
 ## Demo · 75 seconds on the bench
 
@@ -31,6 +31,12 @@ https://github.com/user-attachments/assets/9dacc1f5-1e93-4766-ac29-691eddf533c7
 
 ## Try it without a board
 
+**[Open Bead Workshop →](https://wxg2.github.io/YWYG-T5AI/)**　Try the pixel cat or import a photo. Edit individual beads, then download a PNG pattern and a CSV shopping list. No sign-in or install required. Your images stay in your browser.
+
+[![An orange cat on the bead grid with palette and export controls](docs/assets/workshop.png)](https://wxg2.github.io/YWYG-T5AI/)
+
+### Run offline
+
 From the repository root, with Python 3.11+ and a modern browser, run
 
 ```sh
@@ -38,7 +44,7 @@ python3 bead_workshop.py
 ```
 
 1. Open the **127.0.0.1** link printed in your terminal. The port changes each run.
-2. Choose **试拼砖路橘** (try the sample) or **导入图片** (import an image). The workshop UI is currently in Chinese.
+2. Choose **试拼砖路橘** (try the sample) or **导入图片** (import an image). The offline UI is in Chinese.
 3. Change the grid size, erase a cell and undo. Choose **下载 PNG 图纸** for the pattern or **导出用量 CSV** for bead counts.
 
 The preview uses the Python standard library and local browser processing. No account, model, camera or existing character library is needed. Stop with Ctrl+C.
