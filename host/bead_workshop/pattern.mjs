@@ -95,10 +95,18 @@ export function removeBackground({data, width, height}) {
 }
 
 export function downsample(image, width, height, fit) {
-  const output = new Uint8ClampedArray(width * height * 4);
   const scale = Math.min(width / image.width, height / image.height);
   const cols = fit ? Math.max(1, Math.round(image.width * scale)) : width;
   const rows = fit ? Math.max(1, Math.round(image.height * scale)) : height;
+  const area = sampleCells(image, width, height, cols, rows);
+  // One Cauchy reweighting step around each area mean (RGB scale 80).
+  // Preserve coverage from the first pass. Avoid reweighting small footprints.
+  if (image.width < 2 * cols || image.height < 2 * rows) return area;
+  return sampleCells(image, width, height, cols, rows, area);
+}
+
+function sampleCells(image, width, height, cols, rows, guide) {
+  const output = new Uint8ClampedArray(width * height * 4);
   const left = Math.floor((width - cols) / 2);
   const top = Math.floor((height - rows) / 2);
   const cellWidth = image.width / cols;
@@ -110,13 +118,21 @@ export function downsample(image, width, height, fit) {
     for (let x = 0; x < cols; x++) {
       const x0 = x * cellWidth;
       const x1 = Math.min(image.width, (x + 1) * cellWidth);
+      const cell = ((top + y) * width + left + x) * 4;
+      if (guide && !guide[cell + 3]) continue;
       let r = 0, g = 0, b = 0, alpha = 0;
       for (let sy = Math.floor(y0); sy < y1; sy++) {
         const dy = Math.min(sy + 1, y1) - Math.max(sy, y0);
         for (let sx = Math.floor(x0); sx < x1; sx++) {
           const dx = Math.min(sx + 1, x1) - Math.max(sx, x0);
           const i = (sy * image.width + sx) * 4;
-          const weight = dx * dy * image.data[i + 3];
+          let weight = dx * dy * image.data[i + 3];
+          if (guide) {
+            const dr = image.data[i] - guide[cell];
+            const dg = image.data[i + 1] - guide[cell + 1];
+            const db = image.data[i + 2] - guide[cell + 2];
+            weight /= 1 + (dr * dr + dg * dg + db * db) / (80 * 80);
+          }
           alpha += weight;
           r += image.data[i] * weight;
           g += image.data[i + 1] * weight;
@@ -124,12 +140,11 @@ export function downsample(image, width, height, fit) {
         }
       }
       // Half-covered cells keep their foreground hue. Gaps stay empty.
-      if (alpha < (x1 - x0) * (y1 - y0) * 127.5) continue;
-      const i = ((top + y) * width + left + x) * 4;
-      output[i] = r / alpha;
-      output[i + 1] = g / alpha;
-      output[i + 2] = b / alpha;
-      output[i + 3] = 255;
+      if (!guide && alpha < (x1 - x0) * (y1 - y0) * 127.5) continue;
+      output[cell] = r / alpha;
+      output[cell + 1] = g / alpha;
+      output[cell + 2] = b / alpha;
+      output[cell + 3] = 255;
     }
   }
   return output;
@@ -165,18 +180,103 @@ function matcher(palette) {
   };
 }
 
+// Four-neighbour Laplacian. Missing neighbours inherit the centre colour,
+// so padding does not turn a flat silhouette into a high-contrast feature.
+function detailMap(samples, width) {
+  const detail = new Float32Array(samples.length / 4);
+  for (let p = 0; p < detail.length; p++) {
+    const i = p * 4;
+    if (!samples[i + 3]) continue;
+    const x = p % width;
+    let peak = 0;
+    for (let c = 0; c < 3; c++) {
+      const centre = samples[i + c];
+      let response = 0;
+      for (const j of [i - width * 4, i + width * 4, x ? i - 4 : i, x < width - 1 ? i + 4 : i]) {
+        if (samples[j + 3]) response += centre - samples[j + c];
+      }
+      peak = Math.max(peak, Math.abs(response));
+    }
+    detail[p] = Math.min(1, peak / 512);
+  }
+  return detail;
+}
+
+// Greedy weighted k-medoids (PAM BUILD). Bin by the nearest brand colour
+// first, bounding the distance table by the palette size, not the image size.
+function selectColors(samples, palette, match, detail, limit) {
+  const weights = new Float64Array(palette.length);
+  for (let i = 0; i < samples.length; i += 4) {
+    if (samples[i + 3]) weights[match(samples[i], samples[i + 1], samples[i + 2])] += 1 + 4 * detail[i / 4];
+  }
+  const used = palette.map((_, i) => i).filter(i => weights[i]);
+  if (used.length <= limit) return used.map(i => palette[i]);
+  const labs = used.map(i => rgbToLab(...palette[i].rgb));
+  const distances = labs.map(a => labs.map(b => Math.sqrt(deltaE2000Squared(a, b))));
+  const nearest = new Float64Array(used.length).fill(Infinity);
+  const selected = [];
+  while (selected.length < limit) {
+    let best = -1, cost = Infinity;
+    for (let i = 0; i < used.length; i++) {
+      if (!nearest[i]) continue;
+      let total = 0;
+      for (let j = 0; j < used.length; j++) {
+        total += weights[used[j]] * Math.min(nearest[j], distances[i][j]);
+      }
+      if (total < cost) {
+        cost = total;
+        best = i;
+      }
+    }
+    if (best < 0) break;
+    selected.push(best);
+    for (let j = 0; j < used.length; j++) nearest[j] = Math.min(nearest[j], distances[best][j]);
+  }
+  // Refine once within each cluster: early greedy choices can become
+  // poor representatives once later medoids split off part of a cluster.
+  const clusters = new Map(selected.map(i => [i, []]));
+  for (let j = 0; j < used.length; j++) {
+    const owner = selected.find(i => distances[i][j] === nearest[j]);
+    clusters.get(owner).push(j);
+  }
+  return selected.map(i => {
+    const group = clusters.get(i);
+    const cost = k => group.reduce((sum, j) => sum + weights[used[j]] * distances[k][j], 0);
+    const medoid = group.reduce((a, b) => cost(b) < cost(a) ? b : a, i);
+    return palette[used[medoid]];
+  });
+}
+
+// Single synchronous 3x3 majority pass. Never erase a line, a hole, or
+// a contrasting dot. Dithered patterns need their isolated colours.
+function cleanSpecks(matrix, palette, detail) {
+  const labs = new Map(palette.map(color => [color.code, rgbToLab(...color.rgb)]));
+  return matrix.map((row, y) => row.map((code, x) => {
+    if (code === null || detail[y * row.length + x] > 0.25) return code;
+    const counts = new Map();
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue;
+        const other = matrix[y + dy]?.[x + dx];
+        if (other == null || other === code) return code;
+        counts.set(other, (counts.get(other) ?? 0) + 1);
+      }
+    }
+    for (const [other, count] of counts) {
+      if (count >= 6 && deltaE2000Squared(labs.get(code), labs.get(other)) <= 36) return other;
+    }
+    return code;
+  }));
+}
+
 export function convert(image, palette, {width, height, fit, limit, dither}) {
   const samples = downsample(image, width, height, fit);
   const matrix = Array.from({length: height}, () => Array(width).fill(null));
   let match = matcher(palette);
 
+  const detail = detailMap(samples, width);
   if (limit && limit < palette.length) {
-    const usage = palette.map((_, index) => ({index, count: 0}));
-    for (let i = 0; i < samples.length; i += 4) {
-      if (samples[i + 3]) usage[match(samples[i], samples[i + 1], samples[i + 2])].count++;
-    }
-    usage.sort((a, b) => b.count - a.count || a.index - b.index);
-    palette = usage.slice(0, limit).map(({index}) => palette[index]);
+    palette = selectColors(samples, palette, match, detail, limit);
     match = matcher(palette);
   }
 
@@ -206,7 +306,8 @@ export function convert(image, palette, {width, height, fit, limit, dither}) {
       }
     }
   }
-  return matrix;
+  const reduced = image.width > width || image.height > height;
+  return reduced && !dither ? cleanSpecks(matrix, palette, detail) : matrix;
 }
 
 export function countBeads(matrix) {

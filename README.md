@@ -91,7 +91,7 @@ flowchart LR
 - [ ] Authenticate device traffic and require certificate verification across the cloud path.
 - [ ] Add English controls throughout the studio and workshop.
 
-**Research question** · Could three objects look after a plant while the player is away? The first experiment would give them one drop of water and keep a record of who saw, promised and actually delivered it. Long-term episodic memory, agent cooperation and unattended world updates are future work.
+**Three residents, one drop of water** · The [offline simulation](world_runtime/) replays a scripted day and checks movement, ownership and promises in SQLite. In a separate [Ollama experiment](local_town/), residents can talk or actually pass the water. Neither experiment controls the board.
 
 ## License and attribution
 
